@@ -1,0 +1,10 @@
+<div x-show="searchOpen" x-cloak class="fixed inset-0 bg-black/60 z-50 flex justify-center pt-24 px-4" @click.away="searchOpen=false">
+  <div class="bg-white rounded-3xl w-full max-w-xl p-6 shadow-2xl relative">
+    <button @click="searchOpen=false" class="absolute top-4 right-4 text-stone-400 hover:text-stone-600 transition">
+      <i class="fas fa-times text-xl"></i>
+    </button>
+    <label class="sr-only" for="global-search">Search Hampers</label>
+    <input id="global-search" type="search" placeholder="Search hampers, wines, seasonal gifts..." class="w-full border-b-2 border-amber-200 py-3 px-4 text-lg focus:outline-none focus:border-amber-600 rounded-t-2xl pr-12">
+    <div class="mt-4 text-sm text-stone-500">Try: Christmas Hamper, Birthday Gift, Corporate Luxury</div>
+  </div>
+</div>

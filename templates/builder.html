@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load currency_filters %}
+{% block title %}Build a Hamper | Velvet & Vines{% endblock %}
+{% block content %}
+<div class="space-y-10">
+  <a href="{% url 'core:home' %}" class="inline-flex items-center gap-2 text-amber-700 hover:text-amber-800 transition">
+    <i class="fas fa-arrow-left"></i>
+    <span class="text-sm font-medium">Back to Home</span>
+  </a>
+
+  <div>
+    <p class="text-sm uppercase tracking-[0.3em] text-amber-700">Custom hamper builder</p>
+    <h1 class="mt-3 text-4xl font-serif font-bold">Design a personalised luxury hamper.</h1>
+    <p class="mt-3 max-w-2xl text-stone-600">Choose a basket, select premium treats, add a ribbon and leave a bespoke note for a truly elevated gift.</p>
+  </div>
+
+  <div class="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm">
+    <div class="flex flex-wrap gap-3">
+      {% for step in builder_steps %}
+      <button class="rounded-full border border-stone-200 px-5 py-2 text-sm font-semibold text-stone-700 hover:border-amber-400 transition">{{ step }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="mt-10 grid gap-8 lg:grid-cols-[1fr_0.9fr]">
+      <section class="space-y-8">
+        <div class="rounded-[1.75rem] border border-stone-100 bg-stone-50 p-6">
+          <h2 class="font-semibold text-stone-900">Choose your basket</h2>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {% for basket in builder_baskets %}
+            <form method="post" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="update_basket">
+              <input type="hidden" name="basket" value="{{ basket }}">
+              <button type="submit" class="w-full rounded-[1.5rem] border {% if basket == selected_basket %}border-amber-500 bg-amber-50{% else %}border-stone-200 bg-white{% endif %} px-4 py-4 text-left text-sm text-stone-700 hover:border-amber-400 transition">{{ basket }}</button>
+            </form>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="rounded-[1.75rem] border border-stone-100 bg-stone-50 p-6">
+          <h2 class="font-semibold text-stone-900">Select premium goodies</h2>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {% for item in builder_items %}
+            <form method="post" class="flex items-center gap-3 rounded-[1.5rem] border border-stone-200 bg-white px-4 py-4 hover:border-amber-400 transition">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="{% if item in builder.selected_items.all %}remove_item{% else %}add_item{% endif %}">
+              <input type="hidden" name="product_id" value="{{ item.id }}">
+              <button type="submit" class="flex items-center gap-3 w-full text-left">
+                <input type="checkbox" {% if item in builder.selected_items.all %}checked{% endif %} class="h-4 w-4 text-amber-700 pointer-events-none">
+                <span class="text-sm font-medium text-stone-700">{{ item.name }} — {{ currency_symbol }}{{ item.price|convert_currency:currency_rate }}</span>
+              </button>
+            </form>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <aside class="rounded-[1.75rem] border border-stone-100 bg-white p-6">
+        <h2 class="font-semibold text-stone-900">Hamper preview</h2>
+        <div class="mt-5 space-y-4 text-sm text-stone-600">
+          <p><span class="font-semibold text-stone-900">Basket:</span> {{ selected_basket }}</p>
+          <p><span class="font-semibold text-stone-900">Items selected:</span> {{ builder_selected_count }}</p>
+          <p><span class="font-semibold text-stone-900">Ribbon style:</span> {{ selected_ribbon }}</p>
+          <p><span class="font-semibold text-stone-900">Estimated total:</span> {{ currency_symbol }}{{ builder_total|convert_currency:currency_rate }}</p>
+        </div>
+        {% if builder_selected_count > 0 %}
+        <form method="post" class="mt-8">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_to_cart">
+          <button type="submit" class="w-full rounded-full bg-amber-800 px-6 py-3 text-sm font-semibold text-white hover:bg-amber-900 transition">Add custom hamper to cart</button>
+        </form>
+        {% else %}
+        <p class="mt-8 text-sm text-stone-500">Select at least one item to add to cart.</p>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}

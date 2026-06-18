@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load currency_filters %}
+{% block title %}Order History | Velvet & Vines{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <a href="{% url 'accounts:dashboard' %}" class="inline-flex items-center gap-2 text-amber-700 hover:text-amber-800 transition">
+    <i class="fas fa-arrow-left"></i>
+    <span class="text-sm font-medium">Back to Dashboard</span>
+  </a>
+
+  <div>
+    <p class="text-sm uppercase tracking-[0.3em] text-amber-700">Order history</p>
+    <h1 class="text-4xl font-serif font-bold">Your past purchases</h1>
+    <p class="max-w-2xl text-stone-600">Review recent orders, gift details and delivery summaries in one stylish place.</p>
+  </div>
+  <div class="space-y-5">
+    {% for order in orders %}
+    <div class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-sm text-stone-500">Order {{ order.order_number }}</p>
+          <h2 class="mt-2 text-xl font-semibold text-stone-900">{{ order.items.first.product.name }}{% if order.items.count > 1 %} + {{ order.items.count|add:'-1' }} more{% endif %}</h2>
+        </div>
+        <div class="space-y-2 text-right">
+          <div class="text-amber-800 font-semibold">{{ order.get_status_display }}</div>
+          <div class="text-sm uppercase tracking-[0.2em] text-stone-500">{{ order.get_order_type_display }}</div>
+        </div>
+      </div>
+      <p class="mt-4 text-sm text-stone-600">Ordered on {{ order.created_at|date:'F j, Y' }} — Total {{ currency_symbol }}{{ order.total|convert_currency:currency_rate }}</p>
+      <a href="{% url 'orders:detail' pk=order.pk %}" class="mt-4 inline-block text-sm font-medium text-amber-700 hover:text-amber-800">View details →</a>
+    </div>
+    {% empty %}
+    <div class="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-sm text-center">
+      <p class="text-stone-600">You haven't placed any orders yet.</p>
+      <a href="{% url 'shop:shop' %}" class="mt-4 inline-block text-amber-700 hover:text-amber-800">Start shopping →</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

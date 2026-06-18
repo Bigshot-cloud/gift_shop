@@ -1,0 +1,165 @@
+{# Analytics & Tracking Codes #}
+{% load static %}
+
+{# Google Analytics 4 (GA4) #}
+{% if analytics.google_analytics.enabled %}
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ analytics.google_analytics.measurement_id }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{ analytics.google_analytics.measurement_id }}'{% if analytics.google_analytics.debug_mode %}, {
+    'debug_mode': true
+  }{% endif %});
+
+  // Enhanced E-commerce tracking
+  gtag('config', '{{ analytics.google_analytics.measurement_id }}', {
+    'custom_map': {'dimension1': 'user_type'},
+    'send_page_view': true
+  });
+</script>
+{% endif %}
+
+{# Meta Pixel (Facebook Pixel) #}
+{% if analytics.meta_pixel.enabled and analytics.meta_pixel.pixel_id and analytics.meta_pixel.pixel_id|lower != 'null' and analytics.meta_pixel.pixel_id|lower != 'none' %}
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '{{ analytics.meta_pixel.pixel_id }}');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id={{ analytics.meta_pixel.pixel_id }}&ev=PageView&noscript=1"
+/></noscript>
+{% endif %}
+
+{# Conversion Tracking Functions #}
+<script>
+  // Google Analytics 4 Event Tracking
+  function trackGA4Event(eventName, parameters = {}) {
+    {% if analytics.google_analytics.enabled %}
+    gtag('event', eventName, parameters);
+    {% endif %}
+  }
+
+  // Meta Pixel Event Tracking
+  function trackMetaEvent(eventName, parameters = {}) {
+    {% if analytics.meta_pixel.enabled and analytics.meta_pixel.pixel_id and analytics.meta_pixel.pixel_id|lower != 'null' and analytics.meta_pixel.pixel_id|lower != 'none' %}
+    fbq('track', eventName, parameters);
+    {% endif %}
+  }
+
+  // Combined tracking for conversion events
+  function trackConversion(eventName, ga4Params = {}, metaParams = {}) {
+    trackGA4Event(eventName, ga4Params);
+    trackMetaEvent(eventName, metaParams);
+  }
+
+  // Product view tracking
+  function trackProductView(product) {
+    trackGA4Event('view_item', {
+      currency: '{{ currency_code }}',
+      value: product.price,
+      items: [{
+        item_id: product.id,
+        item_name: product.name,
+        category: product.category.name,
+        price: product.price,
+        quantity: 1
+      }]
+    });
+
+    trackMetaEvent('ViewContent', {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_category: product.category.name,
+      content_type: 'product',
+      value: product.price,
+      currency: '{{ currency_code }}'
+    });
+  }
+
+  // Add to cart tracking
+  function trackAddToCart(product, quantity = 1) {
+    trackGA4Event('add_to_cart', {
+      currency: '{{ currency_code }}',
+      value: (product.price * quantity) * {{ currency_rate }},
+      items: [{
+        item_id: product.id,
+        item_name: product.name,
+        category: product.category.name,
+        price: product.price * {{ currency_rate }},
+        quantity: quantity
+      }]
+    });
+
+    trackMetaEvent('AddToCart', {
+      content_ids: [product.id],
+      content_name: product.name,
+      content_category: product.category.name,
+      value: (product.price * quantity) * {{ currency_rate }},
+      currency: '{{ currency_code }}'
+    });
+  }
+
+  // Purchase tracking
+  function trackPurchase(order) {
+    const items = order.items.map(item => ({
+      item_id: item.product.id,
+      item_name: item.product.name,
+      category: item.product.category.name,
+      price: item.price,
+      quantity: item.quantity
+    }));
+
+    trackGA4Event('purchase', {
+      transaction_id: order.id,
+      currency: '{{ currency_code }}',
+      value: order.total * {{ currency_rate }},
+      tax: (order.tax || 0) * {{ currency_rate }},
+      shipping: (order.shipping || 0) * {{ currency_rate }},
+      items: items
+    });
+
+    trackMetaEvent('Purchase', {
+      content_ids: items.map(item => item.item_id),
+      content_name: 'Order #' + order.id,
+      content_type: 'product',
+      value: order.total * {{ currency_rate }},
+      currency: '{{ currency_code }}',
+      num_items: items.reduce((sum, item) => sum + item.quantity, 0)
+    });
+  }
+
+  // User registration tracking
+  function trackRegistration(method = 'website') {
+    trackGA4Event('sign_up', {
+      method: method
+    });
+
+    trackMetaEvent('CompleteRegistration', {
+      content_name: 'User Registration',
+      status: 'completed'
+    });
+  }
+
+  // Search tracking
+  function trackSearch(query, resultsCount = 0) {
+    trackGA4Event('search', {
+      search_term: query,
+      results_count: resultsCount
+    });
+
+    trackMetaEvent('Search', {
+      search_string: query
+    });
+  }
+</script>

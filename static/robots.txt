@@ -1,0 +1,36 @@
+User-agent: *
+Allow: /
+Allow: /shop/
+Allow: /products/
+Allow: /builder/
+Allow: /cart/
+
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /accounts/login/
+Disallow: /accounts/register/
+Disallow: /api/
+Disallow: /static/admin/
+Disallow: /media/
+Disallow: /?*sort=
+Disallow: /?*filter=
+Disallow: /search/*
+
+# Specific bot rules
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+# Block bad bots
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+# Sitemap
+Sitemap: https://www.example.com/sitemap.xml

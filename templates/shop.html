@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load currency_filters %}
+{% block title %}Shop | Velvet & Vines{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <!-- Search Bar -->
+  <div class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+    <form method="get" class="flex gap-4">
+      <div class="flex-1 relative">
+        <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search hampers, chocolates, wines..." class="w-full rounded-3xl border border-stone-200 bg-stone-50 px-5 py-4 outline-none focus:border-amber-500" id="search-input">
+        <div id="search-suggestions" class="absolute top-full left-0 right-0 bg-white border border-stone-200 rounded-3xl mt-2 shadow-lg z-10 hidden max-h-64 overflow-y-auto"></div>
+      </div>
+      <button type="submit" class="rounded-full bg-amber-800 px-6 py-4 text-white hover:bg-amber-900 transition">
+        <i class="fas fa-search"></i>
+      </button>
+    </form>
+  </div>
+
+  <div class="grid gap-8 xl:grid-cols-[280px_1fr]">
+  <aside class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+    <h2 class="font-serif text-2xl font-bold">Filter Hampers</h2>
+    <form method="get" class="space-y-6 mt-6">
+      <div>
+        <label class="block text-sm font-semibold text-stone-700">Category</label>
+        <select name="category" class="mt-3 w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 text-stone-700 outline-none focus:border-amber-500">
+          <option value="">All Categories</option>
+          {% for category in categories %}
+          <option value="{{ category }}">{{ category }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-stone-700">Sort by</label>
+        <select name="sort" class="mt-3 w-full rounded-3xl border border-stone-200 bg-stone-50 px-4 py-3 text-stone-700 outline-none focus:border-amber-500">
+          <option value="default">Featured</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+      </div>
+      <div>
+        <p class="text-sm uppercase tracking-[0.3em] text-amber-700">Popular searches</p>
+        <div class="mt-4 flex flex-wrap gap-3">
+          {% for tag in popular_tags %}
+          <button type="submit" name="q" value="{{ tag }}" class="rounded-full border border-stone-200 bg-stone-50 px-4 py-2 text-sm text-stone-700 hover:border-amber-300">{{ tag }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </form>
+  </aside>
+
+  <section class="space-y-8">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <p class="text-sm uppercase tracking-[0.3em] text-amber-700">Shop all hampers</p>
+        <h1 class="mt-2 text-3xl font-serif font-bold">Elegant gift collections for every occasion.</h1>
+      </div>
+      <div class="rounded-full border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700">Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ paginator.count }} items</div>
+    </div>
+
+    {% if featured_products %}
+    <div class="rounded-[2rem] bg-gradient-to-r from-amber-50 to-stone-50 p-8">
+      <h2 class="text-2xl font-serif font-bold text-stone-900">Featured Hampers</h2>
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for product in featured_products %}
+        <article class="overflow-hidden rounded-[1rem] border border-stone-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+          <img src="{{ product.image }}" alt="{{ product.name }}" class="h-48 w-full object-cover">
+          <div class="p-4">
+            <p class="text-sm uppercase tracking-[0.2em] text-amber-700">{{ product.category }}</p>
+            <h3 class="mt-2 text-lg font-semibold text-stone-900">{{ product.name }}</h3>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-amber-800 font-bold">{{ currency_symbol }}{{ product.price|convert_currency:currency_rate }}</span>
+              <a href="{% url 'shop:product_detail' slug=product.slug %}" class="text-sm font-medium text-stone-600 hover:text-amber-700">View</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      {% for product in products %}
+      <article class="overflow-hidden rounded-[1.75rem] border border-stone-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+        <img src="{{ product.image }}" alt="{{ product.name }}" class="h-72 w-full object-cover">
+        <div class="p-6">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-sm uppercase tracking-[0.3em] text-amber-700">{{ product.category }}</p>
+              <h3 class="mt-3 text-xl font-semibold text-stone-900">{{ product.name }}</h3>
+            </div>
+            <button
+              type="button"
+              @click="toggleWishlistProduct({ id: {{ product.id }}, name: '{{ product.name|escapejs }}', price: {{ product.price|convert_currency:currency_rate }}, image: '{% if product.image %}{{ product.image.url|escapejs }}{% else %}{% endif %}', category: '{{ product.category.name|escapejs }}' })"
+              :class="wishlist.some(i => i.id === {{ product.id }}) ? 'text-rose-500' : 'text-stone-400'"
+              class="hover:text-rose-500"
+            >
+              <i class="fas fa-heart"></i>
+            </button>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <span class="text-amber-800 text-xl font-bold">{{ currency_symbol }}{{ product.price|convert_currency:currency_rate }}</span>
+            <a href="{% url 'shop:product_detail' slug=product.slug %}" class="text-sm font-medium text-stone-600 hover:text-amber-700">View details</a>
+          </div>
+          <div class="mt-6">
+            <form method="post" action="{% url 'cart:add_to_cart' %}">
+              {% csrf_token %}
+              <input type="hidden" name="product_id" value="{{ product.id }}">
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="w-full rounded-full bg-amber-800 px-4 py-3 text-sm font-semibold text-white hover:bg-amber-900 transition">Add to cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <div class="flex justify-center mt-8">
+      <nav class="flex items-center space-x-2">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" class="px-3 py-2 rounded-full border border-stone-200 text-stone-600 hover:bg-stone-50">Previous</a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="px-3 py-2 rounded-full bg-amber-800 text-white">{{ num }}</span>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" class="px-3 py-2 rounded-full border border-stone-200 text-stone-600 hover:bg-stone-50">{{ num }}</a>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" class="px-3 py-2 rounded-full border border-stone-200 text-stone-600 hover:bg-stone-50">Next</a>
+        {% endif %}
+      </nav>
+    </div>
+    {% endif %}
+
+    <div class="text-center text-stone-500">Showing elegant hampers ready for Django-powered product collections.</div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search-input');
+    const suggestionsDiv = document.getElementById('search-suggestions');
+    let debounceTimer;
+
+    searchInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        const query = this.value.trim();
+
+        if (query.length < 2) {
+            suggestionsDiv.classList.add('hidden');
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+            fetch(`/shop/search/suggestions/?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    suggestionsDiv.innerHTML = '';
+                    if (data.suggestions.length > 0) {
+                        data.suggestions.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'p-3 hover:bg-stone-50 cursor-pointer border-b border-stone-100 last:border-b-0';
+                            div.innerHTML = `
+                                <div class="flex items-center gap-3">
+                                    <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded">
+                                    <div>
+                                        <div class="font-medium text-stone-900">${item.name}</div>
+                                        <div class="text-sm text-stone-500">${item.category} • {{ currency_symbol }}${item.price}</div>
+                                    </div>
+                                </div>
+                            `;
+                            div.addEventListener('click', () => {
+                                window.location.href = `/shop/product/${item.slug}/`;
+                            });
+                            suggestionsDiv.appendChild(div);
+                        });
+                        suggestionsDiv.classList.remove('hidden');
+                    } else {
+                        suggestionsDiv.classList.add('hidden');
+                    }
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                    suggestionsDiv.classList.add('hidden');
+                });
+        }, 300);
+    });
+
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
+            suggestionsDiv.classList.add('hidden');
+        }
+    });
+});
+</script>
+
+<script>
+  // Track search events
+  {% if analytics_search %}
+  trackSearch({{ analytics_search|safe }});
+  {% endif %}
+</script>
+{% endblock %}

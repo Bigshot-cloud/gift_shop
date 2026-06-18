@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+{% load currency_filters %}
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Order Confirmation</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f4f4f4; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .order-details { border: 1px solid #ddd; padding: 15px; margin: 20px 0; }
+        .footer { background: #f4f4f4; padding: 20px; text-align: center; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Velvet & Vines</h1>
+            <p>Order Confirmation</p>
+        </div>
+        <div class="content">
+            <h2>Thank you for your order!</h2>
+            <p>Dear {{ order.user.first_name|default:order.user.username }},</p>
+            <p>Your order has been successfully placed. Here are the details:</p>
+
+            <div class="order-details">
+                <h3>Order #{{ order.order_number }}</h3>
+                <p><strong>Order Date:</strong> {{ order.created_at|date:"F j, Y" }}</p>
+                <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+
+                <h4>Items:</h4>
+                <ul>
+                {% for item in order.items.all %}
+                    <li>{{ item.product.name }} (x{{ item.quantity }}) - {{ currency_symbol }}{{ item.total_price|convert_currency:currency_rate }}</li>
+                {% endfor %}
+                </ul>
+
+                <p><strong>Subtotal:</strong> {{ currency_symbol }}{{ order.subtotal|convert_currency:currency_rate }}</p>
+                <p><strong>Delivery:</strong> {{ currency_symbol }}{{ order.delivery_fee|convert_currency:currency_rate }}</p>
+                <p><strong>Total:</strong> {{ currency_symbol }}{{ order.total|convert_currency:currency_rate }}</p>
+            </div>
+
+            <p>We'll send you shipping updates as your order progresses.</p>
+        </div>
+        <div class="footer">
+            <p>&copy; 2025 Velvet & Vines. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

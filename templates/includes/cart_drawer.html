@@ -1,0 +1,36 @@
+<div x-show="cartOpen" x-cloak class="fixed inset-0 bg-black/40 z-50" @click="cartOpen=false"></div>
+<div x-show="cartOpen" x-transition:enter="transform transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-cloak class="fixed right-0 top-0 w-full max-w-md bg-white h-full z-50 shadow-2xl flex flex-col">
+  <div class="p-5 border-b flex justify-between items-center">
+    <div>
+      <h2 class="font-serif text-2xl">Your Cart</h2>
+      <p class="text-sm text-stone-500">Luxury hampers readied for checkout.</p>
+    </div>
+    <button @click="cartOpen=false" class="text-stone-500"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="flex-1 overflow-auto p-5 space-y-4">
+    <template x-for="item in cart" :key="item.id">
+      <div class="flex gap-3 border-b pb-3">
+        <img :src="item.image" alt="{{ item.name }}" class="w-20 h-20 object-cover rounded-2xl">
+        <div class="flex-1">
+          <p class="font-semibold" x-text="item.name"></p>
+          <p class="text-amber-800 text-sm font-semibold mt-1" x-text="'{{ currency_symbol }}' + (item.price * {{ currency_rate }}).toFixed(2)"></p>
+          <div class="flex items-center gap-2 mt-2">
+            <button @click="updateCartQty(item.id, item.qty - 1)" class="w-8 h-8 border rounded-full">-</button>
+            <span x-text="item.qty"></span>
+            <button @click="updateCartQty(item.id, item.qty + 1)" class="w-8 h-8 border rounded-full">+</button>
+            <button @click="removeFromCart(item.id)" class="ml-auto text-rose-500 text-xs"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+        <div class="font-semibold text-stone-900" x-text="'{{ currency_symbol }}' + ((item.price * item.qty) * {{ currency_rate }}).toFixed(2)"></div>
+      </div>
+    </template>
+    <div x-show="cart.length === 0" class="text-center py-10 text-stone-400">Your hamper basket is empty. Add some luxury.</div>
+  </div>
+  <div class="p-5 border-t bg-stone-50">
+    <div class="flex justify-between font-semibold text-lg">
+      <span>Subtotal</span>
+      <span x-text="'{{ currency_symbol }}' + (cartTotal * {{ currency_rate }}).toFixed(2)"></span>
+    </div>
+    <a href="{% url 'orders:checkout' %}" class="block mt-4 bg-amber-800 text-white text-center py-3 rounded-full hover:bg-amber-900 transition">Proceed to Checkout</a>
+  </div>
+</div>

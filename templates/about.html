@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}About | Velvet & Vines{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <a href="{% url 'core:home' %}" class="inline-flex items-center gap-2 text-amber-700 hover:text-amber-800 transition">
+    <i class="fas fa-arrow-left"></i>
+    <span class="text-sm font-medium">Back to Home</span>
+  </a>
+
+  <div class="grid gap-12 lg:grid-cols-[1fr_0.8fr]">
+  <div class="space-y-6">
+    <p class="text-sm uppercase tracking-[0.3em] text-amber-700">Our story</p>
+    <h1 class="text-4xl font-serif font-bold">{{ about_heading }}</h1>
+    <p class="max-w-2xl text-stone-600">{{ about_intro }}</p>
+    <p class="text-stone-600">{{ about_description }}</p>
+  </div>
+  <div class="rounded-[2rem] overflow-hidden shadow-xl border border-stone-100">
+    <img src="https://images.unsplash.com/photo-1607344645866-009c320b63e0?w=900&auto=format" alt="About Velvet & Vines" class="h-full w-full object-cover">
+  </div>
+</div>
+{% endblock %}

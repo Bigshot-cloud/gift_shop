@@ -1,0 +1,107 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block bodyclass %}dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <div class="container-fluid">
+        <h1>Welcome to Mrs Priddy Admin</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active">Dashboard</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center py-5">
+                <h2 class="mb-4">Professional E-commerce Management</h2>
+                <p class="lead mb-4">Manage your products, orders, payments, and customers with our comprehensive admin dashboard.</p>
+                <a href="{% url 'admin:dashboard' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Overview -->
+    <div class="row mt-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-shopping-cart fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">Orders</h5>
+                    <p class="card-text">Manage customer orders and fulfillment</p>
+                    <a href="{% url 'admin:orders_order_changelist' %}" class="btn btn-outline-primary">View Orders</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-box fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">Products</h5>
+                    <p class="card-text">Manage your product catalog and inventory</p>
+                    <a href="{% url 'admin:shop_product_changelist' %}" class="btn btn-outline-success">View Products</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-credit-card fa-2x text-info mb-2"></i>
+                    <h5 class="card-title">Payments</h5>
+                    <p class="card-text">Monitor payments and financial transactions</p>
+                    <a href="{% url 'admin:payments_payment_changelist' %}" class="btn btn-outline-info">View Payments</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">Users</h5>
+                    <p class="card-text">Manage customer accounts and permissions</p>
+                    <a href="{% url 'admin:auth_user_changelist' %}" class="btn btn-outline-warning">View Users</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 0;
+    margin-bottom: 30px;
+}
+
+.admin-header h1 {
+    font-size: 2.8rem;
+    font-weight: 300;
+    margin-bottom: 10px;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-bottom: 20px;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.btn-outline-primary:hover, .btn-outline-success:hover,
+.btn-outline-info:hover, .btn-outline-warning:hover {
+    color: white;
+}
+</style>
+{% endblock %}

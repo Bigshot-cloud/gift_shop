@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ seo_title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-4xl mx-auto">
+    <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <!-- Header -->
+      <div class="bg-amber-600 px-6 py-8">
+        <h1 class="text-3xl font-bold text-white text-center">{{ page.title }}</h1>
+        <p class="text-amber-100 text-center mt-2">
+          Last updated: {{ page.last_updated|date:"F j, Y" }}
+        </p>
+      </div>
+
+      <!-- Content -->
+      <div class="px-6 py-8">
+        <div class="prose prose-lg max-w-none">
+          {{ page.content|safe }}
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-gray-50 px-6 py-4 border-t">
+        <div class="flex flex-col sm:flex-row justify-between items-center text-sm text-gray-600">
+          <p>This page was last updated on {{ page.last_updated|date:"F j, Y, g:i a" }}</p>
+          <div class="mt-2 sm:mt-0">
+            <a href="{% url 'core:contact' %}" class="text-amber-600 hover:text-amber-800">
+              Questions? Contact us
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to home -->
+    <div class="text-center mt-8">
+      <a href="{% url 'core:home' %}"
+         class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-amber-600 bg-amber-50 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+        <i class="fas fa-arrow-left mr-2"></i>
+        Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

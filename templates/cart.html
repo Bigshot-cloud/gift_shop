@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load currency_filters %}
+{% block title %}Cart | Velvet & Vines{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <a href="{% url 'shop:shop' %}" class="inline-flex items-center gap-2 text-amber-700 hover:text-amber-800 transition">
+    <i class="fas fa-arrow-left"></i>
+    <span class="text-sm font-medium">Continue Shopping</span>
+  </a>
+
+  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div>
+      <p class="text-sm uppercase tracking-[0.3em] text-amber-700">Your Basket</p>
+      <h1 class="mt-3 text-4xl font-serif font-bold">Shopping Cart</h1>
+    </div>
+    <a href="{% url 'orders:checkout' %}" class="inline-flex items-center justify-center rounded-full bg-amber-800 px-7 py-3 text-sm font-semibold text-white hover:bg-amber-900 transition">Proceed to checkout</a>
+  </div>
+
+  <div class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm">
+    <div class="space-y-4">
+      {% for item in cart.items.all %}
+      <div class="flex flex-col gap-4 border-b border-stone-100 pb-4 last:border-b-0 last:pb-0 md:flex-row md:items-center md:justify-between">
+        <div class="flex items-center gap-4">
+          <img src="{{ item.product.image }}" alt="{{ item.product.name }}" class="w-24 h-24 rounded-3xl object-cover">
+          <div>
+            <h2 class="font-semibold text-stone-900">{{ item.product.name }}</h2>
+            <p class="text-sm text-stone-500">{{ item.product.category }}</p>
+          </div>
+        </div>
+        <form method="post" action="{% url 'cart:update_item' %}" class="flex items-center gap-3">
+          {% csrf_token %}
+          <input type="hidden" name="product_id" value="{{ item.product.id }}">
+          <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="w-10 h-10 rounded-full border border-stone-200 hover:bg-stone-50">-</button>
+          <span class="w-8 text-center">{{ item.quantity }}</span>
+          <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="w-10 h-10 rounded-full border border-stone-200 hover:bg-stone-50">+</button>
+        </form>
+        <div class="text-right space-y-2">
+          <p class="text-amber-800 text-lg font-semibold">{{ currency_symbol }}{{ item.total_price|convert_currency:currency_rate }}</p>
+          <form method="post" action="{% url 'cart:remove_item' %}">
+            {% csrf_token %}
+            <input type="hidden" name="product_id" value="{{ item.product.id }}">
+            <button type="submit" class="block w-full rounded-full bg-rose-100 px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-200 transition">Remove</button>
+          </form>
+        </div>
+      </div>
+      {% empty %}
+      <div class="py-16 text-center text-stone-400">There are no items in your cart yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="rounded-[2rem] border border-stone-200 bg-white p-6 shadow-sm md:max-w-md md:ml-auto">
+    <!-- Coupon Form -->
+    <div class="mb-6">
+      <h3 class="text-sm font-medium text-stone-700 mb-3">Have a coupon?</h3>
+      <form id="coupon-form" class="flex gap-2">
+        {% csrf_token %}
+        <input type="text" id="coupon-code" name="code" placeholder="Enter coupon code" class="flex-1 px-4 py-2 border border-stone-300 rounded-md focus:ring-amber-500 focus:border-amber-500 uppercase" maxlength="20">
+        <button type="submit" id="apply-coupon-btn" class="px-4 py-2 bg-amber-800 text-white rounded-md hover:bg-amber-900 transition disabled:opacity-50 disabled:cursor-not-allowed">
+          <span class="apply-text">Apply</span>
+          <span class="loading-text hidden">
+            <i class="fas fa-spinner fa-spin"></i>
+          </span>
+        </button>
+      </form>
+      <div id="coupon-message" class="mt-2 text-sm"></div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between text-stone-700">
+        <span>Subtotal</span>
+        <span>{{ currency_symbol }}{{ cart.subtotal|convert_currency:currency_rate }}</span>
+      </div>
+      {% if cart.coupon %}
+      <div class="flex items-center justify-between text-green-600">
+        <span>Discount ({{ cart.coupon.code }})</span>
+        <span>-{{ currency_symbol }}{{ cart.discount_amount|convert_currency:currency_rate }}</span>
+      </div>
+      {% endif %}
+      <div class="border-t border-stone-200 pt-3 flex items-center justify-between text-stone-700 font-medium">
+        <span>Order total</span>
+        <span class="text-amber-800">{{ currency_symbol }}{{ cart.total|convert_currency:currency_rate }}</span>
+      </div>
+    </div>
+    <a href="{% url 'orders:checkout' %}" class="mt-6 block rounded-full bg-amber-800 px-6 py-3 text-center text-white font-semibold hover:bg-amber-900 transition">Continue to checkout</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Clear cart cache and sync from server on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    // Clear stale localStorage cart data
+    localStorage.removeItem('vv_cart');
+    
+    // Sync cart from server to get fresh data
+    if (window.cartManager && window.cartManager.syncFromServer) {
+      window.cartManager.syncFromServer();
+    }
+
+    // Initialize coupon form
+    initializeCouponForm();
+  });
+
+  function initializeCouponForm() {
+    const couponForm = document.getElementById('coupon-form');
+    const couponCodeInput = document.getElementById('coupon-code');
+    const applyBtn = document.getElementById('apply-coupon-btn');
+    const messageDiv = document.getElementById('coupon-message');
+
+    couponForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const code = couponCodeInput.value.trim().toUpperCase();
+      if (!code) {
+        showCouponMessage('Please enter a coupon code', 'error');
+        return;
+      }
+
+      // Show loading state
+      applyBtn.disabled = true;
+      applyBtn.querySelector('.apply-text').classList.add('hidden');
+      applyBtn.querySelector('.loading-text').classList.remove('hidden');
+
+      // Send AJAX request
+      fetch('{% url "apply_coupon" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: new URLSearchParams({
+          'code': code
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          showCouponMessage(data.message, 'success');
+          couponCodeInput.value = '';
+          // Reload page to show updated totals
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          showCouponMessage(data.message, 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showCouponMessage('An error occurred. Please try again.', 'error');
+      })
+      .finally(() => {
+        // Reset loading state
+        applyBtn.disabled = false;
+        applyBtn.querySelector('.apply-text').classList.remove('hidden');
+        applyBtn.querySelector('.loading-text').classList.add('hidden');
+      });
+    });
+
+    function showCouponMessage(message, type) {
+      messageDiv.textContent = message;
+      messageDiv.className = `mt-2 text-sm ${type === 'success' ? 'text-green-600' : 'text-red-600'}`;
+    }
+  }
+
+  // Track add to cart events from session
+  {% if request.session.analytics_add_to_cart %}
+  trackAddToCart({{ request.session.analytics_add_to_cart|safe }});
+  {% endif %}
+</script>
+{% endblock %}

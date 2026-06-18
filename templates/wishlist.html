@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Wishlist | Velvet & Vines{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <a href="{% url 'accounts:dashboard' %}" class="inline-flex items-center gap-2 text-amber-700 hover:text-amber-800 transition">
+    <i class="fas fa-arrow-left"></i>
+    <span class="text-sm font-medium">Back to Dashboard</span>
+  </a>
+
+  <div>
+    <p class="text-sm uppercase tracking-[0.3em] text-amber-700">Wish list</p>
+    <h1 class="mt-3 text-4xl font-serif font-bold">My Wishlist</h1>
+    <p class="mt-3 text-stone-600">A refined collection of items you can save and add to cart later.</p>
+  </div>
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <template x-for="product in wishlist" :key="product.id">
+      <article class="overflow-hidden rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm">
+        <img :src="product.image" alt="{{ product.name }}" class="h-56 w-full rounded-3xl object-cover">
+        <div class="mt-5 space-y-3">
+          <h2 class="text-xl font-semibold text-stone-900" x-text="product.name"></h2>
+          <p class="text-amber-800 font-semibold" x-text="'{{ currency_symbol }}' + (product.price * {{ currency_rate }}).toFixed(2)"></p>
+          <div class="flex flex-wrap gap-3">
+            <button @click="addToCart(product)" class="rounded-full border border-amber-700 px-4 py-2 text-sm text-amber-700 hover:bg-amber-50 transition">Add to cart</button>
+            <button @click="toggleWishlist(product)" class="rounded-full border border-stone-200 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50 transition">Remove</button>
+          </div>
+        </div>
+      </article>
+    </template>
+    <div x-show="wishlist.length === 0" class="col-span-full rounded-[2rem] border border-dashed border-stone-200 bg-stone-50 p-10 text-center text-stone-500">Your wishlist is empty. Save premium gift ideas for later.</div>
+  </div>
+</div>
+{% endblock %}

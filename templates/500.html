@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error | Mrs Priddy{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8 text-center">
+    <div>
+      <h1 class="text-9xl font-bold text-red-600">500</h1>
+      <h2 class="mt-6 text-3xl font-bold text-gray-900">Server Error</h2>
+      <p class="mt-2 text-sm text-gray-600">
+        Something went wrong on our end. We're working to fix it.
+      </p>
+    </div>
+
+    <div class="mt-8 space-y-6">
+      <p class="text-gray-500">
+        Our team has been notified about this issue. Please try again in a few minutes.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="{% url 'core:home' %}"
+           class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+          <i class="fas fa-home mr-2"></i>
+          Go Home
+        </a>
+
+        <button onclick="window.location.reload()"
+                class="inline-flex items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500">
+          <i class="fas fa-refresh mr-2"></i>
+          Try Again
+        </button>
+      </div>
+
+      <div class="mt-8">
+        <p class="text-sm text-gray-500">
+          Need help? <a href="{% url 'core:contact' %}" class="text-amber-600 hover:text-amber-500">Contact us</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

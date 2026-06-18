@@ -1,0 +1,82 @@
+{# SEO Meta Tags and Schema Markup #}
+{% load static %}
+
+{# Standard Meta Tags #}
+<meta name="description" content="{{ seo_description|default:'Luxury hampers and curated gift boxes for every occasion. Perfect gifts for Christmas, corporate events, and special celebrations.' }}">
+<meta name="keywords" content="hampers, luxury gifts, gift boxes, Christmas gifts, corporate gifts, wine hampers, chocolate hampers">
+<meta name="author" content="Mrs Priddy">
+
+{# Open Graph Tags #}
+<meta property="og:type" content="{{ seo_type|default:'website' }}">
+<meta property="og:title" content="{{ seo_title|default:'Mrs Priddy | Luxury Hampers & Gifts' }}">
+<meta property="og:description" content="{{ seo_description|default:'Luxury hampers and curated gift boxes for every occasion.' }}">
+{% if seo_image %}<meta property="og:image" content="{{ seo_image }}">{% endif %}
+{% if seo_url %}<meta property="og:url" content="{{ seo_url }}">{% endif %}
+<meta property="og:site_name" content="Mrs Priddy">
+
+{# Twitter Card Tags #}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo_title|default:'Mrs Priddy | Luxury Hampers & Gifts' }}">
+<meta name="twitter:description" content="{{ seo_description|default:'Luxury hampers and curated gift boxes for every occasion.' }}">
+{% if seo_image %}<meta name="twitter:image" content="{{ seo_image }}">{% endif %}
+<meta name="twitter:creator" content="@MrsPriddy">
+
+{# Canonical URL #}
+{% if seo_url %}<link rel="canonical" href="{{ seo_url }}">{% endif %}
+
+{# Additional Meta Tags #}
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow">
+<meta name="bingbot" content="index, follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#78350f">
+
+{# Favicon #}
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f8e8d0'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23121b24' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23f8e8d0'/%3E%3Ctext x='90' y='110' font-size='80' text-anchor='middle' fill='%23121b24' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+
+{# Preconnect to external resources #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+{# JSON-LD Schema Markup #}
+{% if product_schema %}
+<script type="application/ld+json">
+{{ product_schema|safe }}
+</script>
+{% endif %}
+
+{% if organization_schema %}
+<script type="application/ld+json">
+{{ organization_schema|safe }}
+</script>
+{% endif %}
+
+{% if breadcrumb_schema %}
+<script type="application/ld+json">
+{{ breadcrumb_schema|safe }}
+</script>
+{% endif %}
+
+{# Structured Data - Organization #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Mrs Priddy",
+  "url": "{% if org_url %}{{ org_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% endif %}",
+  "logo": "{% if org_logo %}{{ org_logo }}{% else %}/static/images/logo.png{% endif %}",
+  "description": "Luxury hampers and curated gift boxes for every occasion",
+  "sameAs": [
+    "https://www.instagram.com/mrspriddy",
+    "https://www.facebook.com/mrspriddy",
+    "https://twitter.com/mrspriddy"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "Customer Service",
+    "email": "info@mrspriddy.com"
+  }
+}
+</script>

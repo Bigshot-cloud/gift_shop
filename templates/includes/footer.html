@@ -1,0 +1,124 @@
+<footer class="bg-stone-950 text-white mt-20">
+  <div class="max-w-7xl mx-auto px-5 py-16">
+    <div class="rounded-[3rem] border border-white/10 bg-stone-900 px-6 py-12 md:px-12 md:py-16">
+      <div class="max-w-4xl mx-auto text-center space-y-6">
+        <p class="text-sm uppercase tracking-[0.35em] text-amber-200">Newsletter</p>
+        <h2 class="text-3xl md:text-4xl font-serif font-semibold leading-tight text-white">Floof up your inbox with styling secrets, new collection alerts, and beyond!</h2>
+        <form id="newsletter-form" method="post" action="{% url 'core:newsletter_subscribe' %}" class="mx-auto flex w-full max-w-3xl items-center gap-0 rounded-full border border-white/15 bg-white/5 shadow-sm ring-1 ring-white/5 focus-within:border-amber-500">
+          {% csrf_token %}
+          <label for="newsletter-email" class="sr-only">Enter your email address</label>
+          <input id="newsletter-email" type="email" name="email" required placeholder="Enter your email address..." class="flex-1 min-w-0 bg-transparent px-6 py-4 text-base text-white placeholder:text-stone-400 focus:outline-none" />
+          <button type="submit" class="flex h-full items-center justify-center rounded-full bg-white/10 px-6 text-xl text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <span class="sr-only">Subscribe</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </form>
+        <p id="newsletter-message" class="text-sm text-stone-400 hidden"></p>
+      </div>
+    </div>
+
+    <div class="mt-16 grid gap-12 grid-cols-1 md:grid-cols-2">
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-[0.28em] text-stone-300">Shop</h3>
+        <ul class="mt-6 space-y-3 text-sm text-stone-400">
+          <li><a href="{% url 'shop:shop' %}" class="hover:text-white">Shop</a></li>
+          <li><a href="{% url 'core:about' %}" class="hover:text-white">Pillow Talk</a></li>
+          <li><a href="{% url 'core:faq' %}" class="hover:text-white">Our Quality</a></li>
+          <li><a href="{% url 'core:contact' %}" class="hover:text-white">Care Guide</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-[0.28em] text-stone-300">Company</h3>
+        <ul class="mt-6 space-y-3 text-sm text-stone-400">
+          <li><a href="{% url 'core:about' %}" class="hover:text-white">Trade Program</a></li>
+          <li><a href="{% url 'core:faq' %}" class="hover:text-white">FAQ</a></li>
+          <li><a href="{% url 'core:contact' %}" class="hover:text-white">Contact</a></li>
+          <li><a href="{% url 'core:contact' %}" class="hover:text-white">Careers</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-[0.28em] text-stone-300">Policy</h3>
+        <ul class="mt-6 space-y-3 text-sm text-stone-400">
+          <li><a href="{% url 'core:legal_page' 'refund_policy' %}" class="hover:text-white">Refund Policy</a></li>
+          <li><a href="{% url 'core:legal_page' 'privacy_policy' %}" class="hover:text-white">Privacy Policy</a></li>
+          <li><a href="{% url 'core:legal_page' 'shipping_policy' %}" class="hover:text-white">Shipping Policy</a></li>
+          <li><a href="{% url 'core:legal_page' 'terms_conditions' %}" class="hover:text-white">Terms & Conditions</a></li>
+        </ul>
+      </div>
+
+      <div class="space-y-8">
+        <div class="inline-flex h-20 w-20 items-center justify-center rounded-full border border-white/15 bg-white/5">
+          <span class="text-xl font-bold">MP</span>
+        </div>
+        <p class="max-w-sm text-sm text-stone-400">Luxury hampers tailored for your most important moments. Stay connected for exclusive offers and early access to new launches.</p>
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-[0.28em] text-stone-300">Follow</h3>
+          <div class="mt-4 flex flex-wrap gap-4 text-sm text-stone-400">
+            <a href="#" class="hover:text-white">Instagram</a>
+            <a href="#" class="hover:text-white">Facebook</a>
+            <a href="#" class="hover:text-white">Twitter</a>
+            <a href="#" class="hover:text-white">Pinterest</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 border-t border-white/10 pt-8 text-center text-sm text-stone-500">
+      © {{ now|date:"Y" }} Mrs Priddy — All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script>
+// Newsletter subscription handler
+const newsletterForm = document.getElementById('newsletter-form');
+if (newsletterForm) {
+  newsletterForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const messageEl = document.getElementById('newsletter-message');
+    const originalContent = submitBtn.innerHTML;
+
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    submitBtn.disabled = true;
+    messageEl.classList.add('hidden');
+
+    const formData = new FormData(form);
+
+    fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      messageEl.textContent = data.message || 'Thank you for subscribing.';
+      messageEl.classList.remove('hidden');
+      if (data.success) {
+        messageEl.classList.remove('text-red-400');
+        messageEl.classList.add('text-green-400');
+        form.reset();
+      } else {
+        messageEl.classList.remove('text-green-400');
+        messageEl.classList.add('text-red-400');
+      }
+    })
+    .catch(() => {
+      messageEl.textContent = 'An error occurred. Please try again.';
+      messageEl.classList.remove('text-green-400', 'hidden');
+      messageEl.classList.add('text-red-400');
+    })
+    .finally(() => {
+      submitBtn.innerHTML = originalContent;
+      submitBtn.disabled = false;
+    });
+  });
+}
+</script>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Velvet & Vines | Luxury Hampers & Gift Experiences</title>
+  <!-- Fonts + Alpine.js + local Tailwind CSS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="static/css/styles.css">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, .serif { font-family: 'Playfair Display', serif; }
+    .transition-smooth { transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+    .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1); }
+    .hero-bg { background: linear-gradient(135deg, #fdf8f5 0%, #f9ede5 100%); }
+    .gold-text { background: linear-gradient(135deg, #c7a15e, #e4c48f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .fade-in { animation: fadeIn 0.6s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .testimonial-slide { transition: transform 0.4s ease; }
+    .cart-drawer-transition { transition: transform 0.3s ease-in-out; }
+    .chat-widget-button {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 70;
+      min-width: 190px;
+      padding: 0.95rem 1.2rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #c17b18, #f3c170);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      color: white;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .chat-widget-button i {
+      font-size: 1.15rem;
+    }
+    .chat-widget-button:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 28px 72px rgba(0,0,0,0.22); }
+  </style>
+</head>
+<body class="bg-white text-gray-800 antialiased" x-data="app()" x-init="initMockData()" :class="{'overflow-hidden': cartOpen || mobileMenuOpen}">
+
+  <!-- Announcement Bar -->
+  <div class="bg-amber-900 text-amber-50 text-center py-2 text-sm tracking-wide flex justify-center items-center gap-2">
+    <i class="fas fa-gift text-amber-300 text-xs"></i> <span>FREE UK DELIVERY ON ORDERS OVER £75 | SAME-DAY DISPATCH</span>
+    <i class="fas fa-heart text-rose-300 text-xs"></i>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-amber-100">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <!-- Logo -->
+        <a href="#" @click.prevent="currentPage='home'" class="text-2xl font-serif font-bold tracking-tight"><span class="text-amber-800">Velvet</span><span class="gold-text">&</span><span class="text-stone-700">Vines</span></a>
+        
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex space-x-8 text-sm font-medium">
+          <template x-for="item in navItems">
+            <a href="#" @click.prevent="currentPage=item.page" class="hover:text-amber-700 transition" :class="currentPage===item.page ? 'text-amber-800 border-b-2 border-amber-500' : 'text-gray-700'" x-text="item.label"></a>
+          </template>
+        </div>
+
+        <!-- Icons -->
+        <div class="flex items-center gap-4">
+          <button @click="toggleSearch()" class="text-gray-600 hover:text-amber-700"><i class="fas fa-search text-lg"></i></button>
+          <button @click="currentPage='wishlist'" class="relative text-gray-600 hover:text-amber-700">
+            <i class="far fa-heart text-lg"></i>
+            <span x-show="wishlistCount" x-text="wishlistCount" class="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center"></span>
+          </button>
+          <button @click="toggleCart()" class="relative text-gray-600 hover:text-amber-700">
+            <i class="fas fa-bag-shopping text-lg"></i>
+            <span x-show="cartTotalItems" x-text="cartTotalItems" class="absolute -top-2 -right-2 bg-amber-700 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center"></span>
+          </button>
+          <button class="md:hidden text-gray-700" @click="mobileMenuOpen = !mobileMenuOpen"><i class="fas fa-bars text-xl"></i></button>
+          <button @click="currentPage='login'" class="hidden md:block text-sm border border-amber-300 rounded-full px-4 py-1.5 hover:bg-amber-50 transition">Sign In</button>
+        </div>
+      </div>
+    </div>
+    <!-- Mobile Menu -->
+    <div x-show="mobileMenuOpen" x-transition.duration.200ms class="md:hidden bg-white border-t border-amber-100 py-4 px-5 flex flex-col gap-3 shadow-lg">
+      <template x-for="item in navItems">
+        <a href="#" @click.prevent="currentPage=item.page; mobileMenuOpen=false" class="text-gray-700 hover:text-amber-700 py-1" x-text="item.label"></a>
+      </template>
+      <a href="#" @click.prevent="currentPage='login'; mobileMenuOpen=false" class="text-amber-800 font-medium">Sign In / Register</a>
+    </div>
+  </nav>
+
+  <!-- Search Overlay -->
+  <div x-show="searchOpen" x-cloak class="fixed inset-0 bg-black/60 z-50 flex justify-center pt-28 px-4" @click.away="searchOpen=false">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-5 shadow-2xl">
+      <input type="text" placeholder="Search hampers, chocolates, wines..." class="w-full border-b-2 border-amber-200 py-2 focus:outline-none focus:border-amber-600 text-lg">
+      <div class="mt-3 text-sm text-gray-500">Popular: Christmas Hamper, Birthday, Corporate Gift</div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div x-show="cartOpen" x-transition.opacity class="fixed inset-0 bg-black/40 z-50" @click="cartOpen=false"></div>
+  <div x-show="cartOpen" x-transition:enter="transform transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" class="fixed right-0 top-0 w-full max-w-md bg-white h-full z-50 shadow-2xl flex flex-col">
+    <div class="p-5 border-b flex justify-between items-center"><h2 class="font-serif text-2xl">Your Cart</h2><button @click="cartOpen=false"><i class="fas fa-times text-gray-500"></i></button></div>
+    <div class="flex-1 overflow-auto p-5 space-y-4">
+      <template x-for="item in cart" :key="item.id">
+        <div class="flex gap-3 border-b pb-3">
+          <img :src="item.image" class="w-20 h-20 object-cover rounded-lg">
+          <div class="flex-1"><p class="font-semibold" x-text="item.name"></p><p class="text-amber-800 text-sm font-medium" x-text="'£'+item.price"></p><div class="flex items-center gap-2 mt-1"><button @click="updateCartQty(item.id, item.qty-1)" class="w-6 h-6 border rounded-full">-</button><span x-text="item.qty"></span><button @click="updateCartQty(item.id, item.qty+1)" class="w-6 h-6 border rounded-full">+</button><button @click="removeFromCart(item.id)" class="ml-2 text-rose-400 text-xs"><i class="far fa-trash-alt"></i></button></div></div>
+          <div class="font-semibold" x-text="'£'+(item.price * item.qty).toFixed(2)"></div>
+        </div>
+      </template>
+      <div x-show="cart.length===0" class="text-center py-10 text-gray-400">Your hamper basket is empty ✨</div>
+    </div>
+    <div class="p-5 border-t bg-gray-50">
+      <div class="flex justify-between font-bold text-lg"><span>Subtotal</span><span x-text="'£'+cartTotal.toFixed(2)"></span></div>
+      <button @click="currentPage='checkout'; cartOpen=false" x-show="cart.length>0" class="w-full mt-4 bg-amber-800 text-white py-3 rounded-full hover:bg-amber-900 transition">Checkout</button>
+      <button @click="clearCart()" x-show="cart.length>0" class="w-full mt-2 border border-rose-300 text-rose-600 py-2 rounded-full hover:bg-rose-50 transition text-sm">Clear Cart</button>
+    </div>
+  </div>
+
+  <!-- Main Dynamic Pages Container -->
+  <main class="max-w-7xl mx-auto px-5 lg:px-8 py-10 fade-in" x-cloak>
+    <!-- HOME PAGE -->
+    <div x-show="currentPage === 'home'">
+      <!-- Hero -->
+      <section class="hero-bg rounded-3xl p-8 md:p-16 mb-16 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-10">
+        <div><h1 class="text-4xl md:text-6xl font-serif font-bold leading-tight">Gifting, <span class="gold-text">elevated.</span></h1><p class="text-gray-600 mt-4 max-w-md">Luxury hampers curated with passion. For the moments that matter.</p><div class="flex gap-4 mt-6"><button @click="currentPage='shop'" class="bg-amber-800 text-white px-6 py-3 rounded-full shadow-md hover:bg-amber-900">Shop Now</button><button @click="currentPage='builder'" class="border border-amber-300 px-6 py-3 rounded-full hover:bg-amber-50">Build Your Hamper</button></div></div>
+        <img src="https://images.unsplash.com/photo-1606923829579-0cb981a83e2e?w=500&auto=format" alt="luxury hamper" class="rounded-2xl w-80 shadow-2xl">
+      </section>
+      <!-- Featured Hampers -->
+      <h2 class="font-serif text-3xl text-center mb-8">Signature Collections</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <template x-for="product in featuredProducts" :key="product.id">
+          <div class="bg-white rounded-2xl shadow-md overflow-hidden hover-lift transition-smooth"><img :src="product.image" class="h-64 w-full object-cover"><div class="p-5"><h3 class="font-bold text-xl" x-text="product.name"></h3><div class="flex justify-between items-center mt-2"><span class="text-amber-800 font-bold text-lg" x-text="'£'+product.price"></span><button @click="addToCart(product)" class="border border-amber-600 rounded-full px-4 py-1 text-sm hover:bg-amber-600 hover:text-white">Add</button></div></div></div>
+        </template>
+      </div>
+      <!-- Occasion Categories -->
+      <div class="my-20"><h2 class="font-serif text-3xl text-center mb-8">Shop by occasion</h2><div class="flex flex-wrap justify-center gap-4"> <template x-for="occ in occasions"><span class="bg-amber-50 px-6 py-2 rounded-full text-amber-800 text-sm font-medium cursor-pointer hover:bg-amber-100" @click="currentPage='shop'; filterCategory=occ">🎁 <span x-text="occ"></span></span></template></div></div>
+      <!-- Build Hamper Banner -->
+      <div class="bg-gradient-to-r from-amber-50 to-rose-50 rounded-3xl p-8 text-center my-16"><h3 class="font-serif text-2xl">Create your own masterpiece</h3><p class="my-2">Choose basket, goodies & messages — we’ll craft it perfectly.</p><button @click="currentPage='builder'" class="bg-white border border-amber-700 px-6 py-2 rounded-full shadow">Start Building →</button></div>
+      <!-- Testimonials slider -->
+      <div class="my-20"><h2 class="font-serif text-3xl text-center mb-6">Kind Words</h2><div class="flex overflow-x-auto gap-6 scrollbar-hide pb-4"><template x-for="t in testimonials"><div class="min-w-[280px] bg-gray-50 p-6 rounded-2xl"><i class="fas fa-star text-amber-400"></i><i class="fas fa-star text-amber-400"></i><i class="fas fa-star text-amber-400"></i><i class="fas fa-star text-amber-400"></i><i class="fas fa-star text-amber-400"></i><p class="italic mt-2" x-text="t.text"></p><h4 class="font-semibold mt-3" x-text="t.name"></h4></div></template></div></div>
+      <!-- Instagram / Newsletter -->
+      <div class="bg-white border rounded-2xl p-8 text-center"><i class="fab fa-instagram text-2xl text-amber-600"></i><h3 class="font-serif text-2xl my-2">Follow @velvetandvines</h3><div class="flex justify-center gap-2 text-sm"><span>#LuxuryGifting</span></div><div class="mt-6 flex flex-col sm:flex-row gap-3 max-w-md mx-auto"><input type="email" placeholder="Email for 10% off" class="border rounded-full px-4 py-2 flex-1"><button class="bg-amber-800 text-white rounded-full px-6 py-2">Subscribe</button></div></div>
+    </div>
+
+    <!-- SHOP PAGE with filters -->
+    <div x-show="currentPage === 'shop'"><div class="flex flex-col md:flex-row gap-8"><div class="w-full md:w-1/4"><h3 class="font-bold">Filters</h3><select x-model="filterCategory" class="border p-2 rounded w-full mt-2"><option value="All">All Categories</option><option>Birthday</option><option>Wedding</option><option>Christmas</option><option>Corporate</option></select><div class="mt-4"><p class="font-medium">Sort by</p><select x-model="sortBy" class="border p-2 rounded w-full"><option value="default">Default</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option></select></div></div><div class="w-full md:w-3/4"><div class="grid grid-cols-1 sm:grid-cols-2 gap-6"><template x-for="product in filteredSortedProducts"><div class="bg-white rounded-xl shadow overflow-hidden"><img :src="product.image" class="h-56 w-full object-cover"><div class="p-4"><div class="flex justify-between"><h3 class="font-bold" x-text="product.name"></h3><button @click="toggleWishlist(product)" :class="wishlist.some(i=>i.id===product.id)?'text-rose-500':'text-gray-400'"><i class="fas fa-heart"></i></button></div><p class="text-amber-800 font-bold" x-text="'£'+product.price"></p><button @click="addToCart(product)" class="mt-2 w-full border border-amber-700 py-1 rounded-full text-sm hover:bg-amber-700 hover:text-white">Quick Add</button><button @click="viewProduct(product)" class="text-xs text-gray-500 mt-2 block">View details</button></div></div></template></div></div></div></div>
+
+    <!-- PRODUCT DETAILS PAGE (dynamic) -->
+    <div x-show="currentPage === 'product-details' && selectedProduct">
+      <div class="grid md:grid-cols-2 gap-12"><img :src="selectedProduct.image" class="rounded-2xl shadow-lg"><div><h1 class="font-serif text-4xl" x-text="selectedProduct.name"></h1><p class="text-2xl text-amber-800 mt-2 font-bold" x-text="'£'+selectedProduct.price"></p><p class="text-gray-500 mt-4">Elegant hamper including gourmet treats, premium wine, and artisanal chocolates. Perfect for any celebration.</p><div class="flex gap-3 mt-6"><button @click="addToCart(selectedProduct)" class="bg-amber-800 text-white px-8 py-3 rounded-full">Add to Cart</button><button @click="toggleWishlist(selectedProduct)" class="border px-5 py-3 rounded-full"><i class="far fa-heart mr-1"></i> Wishlist</button></div><div class="mt-8 border-t pt-4"><i class="fas fa-truck"></i> Express delivery available · Gift wrapping included</div></div></div>
+      <div class="mt-12"><h3 class="font-serif text-2xl">Included items</h3><ul class="list-disc list-inside"><li>Sparkling wine (75cl)</li><li>Truffle collection</li><li>Artisan crackers</li><li>Handwritten card</li></ul></div>
+      <button @click="currentPage='shop'" class="mt-8 text-amber-700 underline">← Back to shop</button>
+    </div>
+
+    <!-- CART PAGE -->
+    <div x-show="currentPage === 'cart'"><h1 class="font-serif text-4xl mb-6">Shopping Cart</h1><template x-for="item in cart"><div class="flex justify-between items-center border-b py-4"><div class="flex gap-4"><img :src="item.image" class="w-20 h-20 rounded"><div><p x-text="item.name"></p><p class="text-sm text-gray-500">Qty: <span x-text="item.qty"></span></p></div></div><div class="flex gap-4 items-center"><span x-text="'£'+(item.price*item.qty).toFixed(2)"></span><button @click="removeFromCart(item.id)" class="text-rose-500"><i class="fas fa-trash"></i></button></div></div></template><div class="mt-6 text-right"><p class="text-xl font-bold">Total: £<span x-text="cartTotal.toFixed(2)"></span></p><button @click="currentPage='checkout'" class="mt-4 bg-amber-800 text-white px-8 py-2 rounded-full">Proceed to Checkout</button></div></div>
+
+    <!-- CHECKOUT PAGE -->
+    <div x-show="currentPage === 'checkout'"><h1 class="font-serif text-4xl mb-6">Checkout</h1><div class="grid md:grid-cols-2 gap-8"><div><label class="block">Full name</label><input type="text" class="border rounded w-full p-2 mb-3"><label>Address</label><input type="text" class="border rounded w-full p-2 mb-3"><label>Card number (demo)</label><input type="text" placeholder="4242 4242 4242 4242" class="border rounded w-full p-2"></div><div class="bg-gray-50 p-6 rounded-2xl"><h3 class="font-bold text-xl">Order Summary</h3><template x-for="item in cart"><div class="flex justify-between"><span x-text="item.name + ' x'+item.qty"></span><span x-text="'£'+(item.price*item.qty).toFixed(2)"></span></div></template><div class="border-t mt-3 pt-2 font-bold flex justify-between"><span>Total</span><span x-text="'£'+cartTotal.toFixed(2)"></span></div><button @click="alert('Demo checkout completed! (Frontend only)')" class="w-full mt-5 bg-amber-800 text-white py-3 rounded-full">Place order</button></div></div></div>
+
+    <!-- BUILD YOUR OWN HAMPER UI (multi-step) -->
+    <div x-show="currentPage === 'builder'"><h1 class="font-serif text-4xl mb-6">Design your hamper</h1><div class="flex gap-4 border-b pb-4 mb-6"><template x-for="(stepName, idx) in ['Basket','Goodies','Deco','Message']"><button @click="builderStep=idx" class="px-4 py-1 rounded-full" :class="builderStep===idx?'bg-amber-800 text-white':'bg-gray-100'"><span x-text="stepName"></span></button></template></div><div x-show="builderStep===0"><h3>Choose basket style</h3><div class="flex gap-4 mt-3"><template x-for="basket in ['Wicker Classic','Velvet Box','Rustic Crate']"><button @click="selectedBasket=basket" class="border rounded-xl px-6 py-3" :class="selectedBasket===basket?'border-amber-700 bg-amber-50':''" x-text="basket"></button></template></div></div>
+    <div x-show="builderStep===1"><h3>Select goodies (max 6)</h3><div class="grid grid-cols-2 gap-4"><template x-for="item in builderItems"><div><label><input type="checkbox" :value="item.id" x-model="builderSelectedItems"> <span x-text="item.name + ' (£'+item.price+')'"></span></label></div></template></div></div>
+    <div x-show="builderStep===2"><h3>Ribbon & Card</h3><select x-model="selectedRibbon" class="border p-2"><option>Gold Ribbon</option><option>Blush Satin</option><option>Velvet Burgundy</option></select></div>
+    <div x-show="builderStep===3"><h3>Personal Message</h3><textarea x-model="builderMessage" rows="3" class="border w-full p-2" placeholder="Your heartfelt note..."></textarea></div>
+    <div class="mt-6 p-4 bg-amber-50 rounded-xl"><p class="font-semibold">Your Hamper Preview:</p><span>Basket: <span x-text="selectedBasket || 'Not selected'"></span> | Items: <span x-text="builderSelectedItems.length"></span> | Ribbon: <span x-text="selectedRibbon"></span></span><p class="mt-2 font-bold" x-text="'Total estimate: £' + builderTotalPrice"></p></div>
+    <div class="flex gap-4 mt-4"><button @click="if(builderStep>0) builderStep--">Back</button><button @click="if(builderStep<3) builderStep++; else alert('Your custom hamper added to cart (demo)')" class="bg-amber-800 text-white px-6 py-2 rounded-full">Next / Add to Cart</button></div></div>
+
+    <!-- WISHLIST PAGE -->
+    <div x-show="currentPage === 'wishlist'"><h1 class="font-serif text-4xl mb-6">My Wishlist</h1><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"><template x-for="product in wishlist"><div><img :src="product.image" class="h-48 w-full object-cover rounded"><h3 x-text="product.name"></h3><button @click="addToCart(product)" class="text-amber-700 text-sm underline">Add to cart</button><button @click="toggleWishlist(product)" class="ml-4 text-rose-500 text-sm">Remove</button></div></template><div x-show="wishlist.length===0" class="col-span-full text-center text-gray-400">Your wishlist is empty — add some luxury ❤️</div></div></div>
+
+    <!-- ABOUT, CONTACT, LOGIN, ORDER TRACKING, FAQ -->
+    <div x-show="currentPage === 'about'"><h1 class="font-serif text-4xl">About Velvet & Vines</h1><div class="mt-4 max-w-2xl"><p>Since 2018, we have been creating bespoke hampers that tell a story. Each gift is hand-assembled with the finest gourmet finds, artisan treats, and heartfelt details. For corporate or personal, we bring elegance to every occasion.</p><img src="https://images.unsplash.com/photo-1607344645866-009c320b63e0?w=600" class="rounded-2xl mt-6"></div></div>
+    <div x-show="currentPage === 'contact'"><h1 class="font-serif text-4xl">Contact us</h1><p class="my-2">📞 +44 20 7946 0138  ✉️ hello@velvetandvines.com</p><p>📍 London, Mayfair — Atelier visits by appointment.</p><textarea placeholder="Your message..." class="border w-full max-w-lg p-2 mt-4"></textarea><button class="bg-amber-800 text-white px-5 py-2 rounded-full mt-2">Send</button>
+      <div class="mt-10 bg-amber-50 border border-amber-100 rounded-3xl p-6 max-w-2xl">
+        <h2 class="font-serif text-2xl">Need assistance right now?</h2>
+        <p class="mt-2 text-gray-600">Chat with our customer support team instantly for order help, gift advice, or delivery questions.</p>
+        <button @click="toggleChat()" class="mt-4 bg-amber-800 text-white px-6 py-3 rounded-full hover:bg-amber-900 transition">Start live chat</button>
+      </div>
+    </div>
+    <div x-show="currentPage === 'login'"><div class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow"><div class="flex gap-4 mb-6"><button @click="loginTab='login'" :class="loginTab==='login'?'border-b-2 border-amber-700':'text-gray-400'">Sign In</button><button @click="loginTab='register'" :class="loginTab==='register'?'border-b-2 border-amber-700':'text-gray-400'">Register</button></div><div x-show="loginTab==='login'"><input type="email" placeholder="Email" class="border rounded w-full p-2 mb-3"><input type="password" placeholder="Password" class="border rounded w-full p-2"><button class="mt-4 bg-amber-800 text-white w-full py-2 rounded-full">Login (demo)</button></div><div x-show="loginTab==='register'"><input type="text" placeholder="Name" class="border rounded w-full p-2 mb-2"><input type="email" placeholder="Email" class="border rounded w-full p-2 mb-2"><input type="password" placeholder="Password" class="border rounded w-full p-2"><button class="mt-4 bg-amber-800 text-white w-full py-2 rounded-full">Create account</button></div></div></div>
+    <div x-show="currentPage === 'track'"><h1 class="font-serif text-3xl">Track order</h1><input type="text" placeholder="Order ID: VV-2109" class="border p-2 w-64"><button class="bg-amber-800 text-white px-4 py-2 rounded-full ml-2">Track</button><div class="mt-6 bg-gray-50 p-5 rounded"><p>📦 Your order: #VV-2109 — status: <span class="font-bold text-green-700">Preparing for dispatch</span></p><p>Estimated delivery: 2-3 business days</p></div></div>
+    <div x-show="currentPage === 'faq'"><h1 class="font-serif text-3xl">FAQ</h1><div class="space-y-4 mt-4"><template x-for="(faq, idx) in faqs"><div><button @click="faqOpen[idx]=!faqOpen[idx]" class="flex justify-between w-full text-left font-medium"><span x-text="faq.q"></span><i :class="faqOpen[idx]?'fa-chevron-up':'fa-chevron-down'" class="fas"></i></button><div x-show="faqOpen[idx]" class="text-gray-600 mt-1" x-text="faq.a"></div><hr class="my-2"></div></template></div></div>
+  </main>
+
+  <div class="chat-widget-button" @click="toggleChat()" title="Chat with customer support">
+    <i class="fas fa-comment-alt"></i>
+    <span>Chat support</span>
+  </div>
+
+  <footer class="bg-stone-900 text-stone-300 mt-20 py-12 px-5">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8"><div><h4 class="font-serif text-white text-lg">Velvet & Vines</h4><p>Luxury hampers, handcrafted in UK.</p></div><div><h5 class="font-semibold text-white">Quick links</h5><ul class="space-y-1"><li><a href="#" @click.prevent="currentPage='about'">About</a></li><li><a href="#" @click.prevent="currentPage='contact'">Contact</a></li><li><a href="#" @click.prevent="currentPage='track'">Order Tracking</a></li></ul></div><div><h5 class="font-semibold text-white">Support</h5><p>hello@velvetandvines.com</p><p>Mon-Fri 9am-6pm</p></div><div><h5 class="font-semibold text-white">Follow</h5><div class="flex gap-3 text-xl"><i class="fab fa-instagram"></i><i class="fab fa-pinterest"></i><i class="fab fa-facebook"></i></div></div></div>
+    <div class="text-center text-stone-500 text-sm mt-8">© 2025 Velvet & Vines — All rights reserved. Frontend demo for hamper e-commerce.</div>
+  </footer>
+
+  <script>
+    function app() {
+      return {
+        currentPage: 'home',
+        cartOpen: false,
+        mobileMenuOpen: false,
+        searchOpen: false,
+        filterCategory: 'All',
+        sortBy: 'default',
+        loginTab: 'login',
+        builderStep: 0,
+        selectedBasket: 'Wicker Classic',
+        builderSelectedItems: [],
+        selectedRibbon: 'Gold Ribbon',
+        builderMessage: '',
+        faqOpen: [false, false, false],
+        navItems: [{label:'Home',page:'home'},{label:'Shop',page:'shop'},{label:'Build A Hamper',page:'builder'},{label:'Corporate Gifts',page:'shop'},{label:'About',page:'about'},{label:'Contact',page:'contact'},{label:'Track Order',page:'track'},{label:'FAQ',page:'faq'}],
+        products: [],
+        cart: [],
+        wishlist: [],
+        selectedProduct: null,
+        testimonials: [{text:'Absolutely stunning hamper, the recipient was overjoyed!',name:'Emily R.'},{text:'Perfect corporate gifting solution. Elegant and timely.',name:'James K.'},{text:'Best gift experience, will order again',name:'Sophia L.'}],
+        occasions: ['Birthday','Wedding','Christmas','Valentine','Corporate'],
+        faqs: [{q:'How long does delivery take?',a:'Standard delivery 2-4 working days. Express 1-2 days.'},{q:'Can I include a personal note?',a:'Yes, every hamper includes a handwritten card.'},{q:'Do you offer corporate discounts?',a:'Absolutely! Contact our corporate team for bulk orders.'}],
+        builderItems: [{id:1,name:'Truffle chocolate box',price:12},{id:2,name:'Prosecco Mini',price:18},{id:3,name:'Artisan Biscuits',price:9},{id:4,name:'Luxury Candle',price:22}],
+
+        initMockData() {
+          this.products = [
+            {id:1,name:'The Belgravia Hamper',price:89,image:'https://images.unsplash.com/photo-1549465220-1a8fb2a5fdbc?w=300',category:'Birthday'},
+            {id:2,name:'Winter Blossom',price:129,image:'https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?w=300',category:'Christmas'},
+            {id:3,name:'Wedding Bliss',price:149,image:'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300',category:'Wedding'},
+            {id:4,name:'Corporate Excellence',price:199,image:'https://images.unsplash.com/photo-1607346257535-e1e4f31dbbbf?w=300',category:'Corporate'},
+            {id:5,name:'Birthday Indulgence',price:79,image:'https://images.unsplash.com/photo-1606914469725-033826da3dac?w=300',category:'Birthday'},
+          ];
+          this.featuredProducts = this.products.slice(0,3);
+          this.retrieveStorage();
+        },
+        get filteredSortedProducts() {
+          let filtered = this.filterCategory==='All' ? this.products : this.products.filter(p=>p.category===this.filterCategory);
+          if(this.sortBy==='price-asc') filtered.sort((a,b)=>a.price-b.price);
+          if(this.sortBy==='price-desc') filtered.sort((a,b)=>b.price-a.price);
+          return filtered;
+        },
+        addToCart(product) {
+          let existing = this.cart.find(i=>i.id===product.id);
+          if(existing) existing.qty++;
+          else this.cart.push({...product, qty:1});
+          this.saveCart();
+        },
+        updateCartQty(id, newQty) { if(newQty<=0) this.removeFromCart(id); else { let item = this.cart.find(i=>i.id===id); if(item) item.qty=newQty; this.saveCart(); } },
+        removeFromCart(id) { this.cart = this.cart.filter(i=>i.id!==id); this.saveCart(); },
+        clearCart() { this.cart = []; localStorage.removeItem('hamperCart'); },
+        toggleWishlist(product) { let exists = this.wishlist.some(i=>i.id===product.id); if(exists) this.wishlist = this.wishlist.filter(i=>i.id!==product.id); else this.wishlist.push(product); this.saveWishlist(); },
+        viewProduct(product) { this.selectedProduct = product; this.currentPage = 'product-details'; },
+        toggleChat() {
+          if(window.$crisp) {
+            window.$crisp.push(['do', 'chat:open']);
+          } else {
+            alert('Live chat is loading. Please wait a moment and try again.');
+          }
+        },
+        saveCart() { localStorage.setItem('hamperCart', JSON.stringify(this.cart)); },
+        saveWishlist() { localStorage.setItem('hamperWishlist', JSON.stringify(this.wishlist)); },
+        retrieveStorage() { let savedCart = localStorage.getItem('hamperCart'); if(savedCart) this.cart = JSON.parse(savedCart); let savedWish = localStorage.getItem('hamperWishlist'); if(savedWish) this.wishlist = JSON.parse(savedWish); },
+        toggleCart() { this.cartOpen = !this.cartOpen; },
+        toggleSearch() { this.searchOpen = !this.searchOpen; },
+        get cartTotalItems() { return this.cart.reduce((sum,i)=>sum + (i.qty||0),0); },
+        get cartTotal() { return this.cart.reduce((sum,i)=>sum + (i.price || 0) * (i.qty || 0), 0); },
+        get wishlistCount() { return this.wishlist.length; },
+        get builderTotalPrice() { let itemsSum = this.builderSelectedItems.reduce((acc,id)=>{ let item=this.builderItems.find(i=>i.id==id); return acc+(item?item.price:0);},0); let base= this.selectedBasket==='Wicker Classic'?15: (this.selectedBasket==='Velvet Box'?25:20); return base+itemsSum; }
+      }
+    }
+  </script>
+  <script type="text/javascript">
+    window.$crisp = [];
+    window.CRISP_WEBSITE_ID = "YOUR_CRISP_WEBSITE_ID";
+    (function() {
+      var d = document;
+      var s = d.createElement("script");
+      s.src = "https://client.crisp.chat/l.js";
+      s.async = 1;
+      d.getElementsByTagName("head")[0].appendChild(s);
+    })();
+  </script>
+</body>
+</html>
